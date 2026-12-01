@@ -97,6 +97,12 @@ add_filter( 'wc_order_attribution_allow_tracking', function( $allow ) {
 	return $allow && jws_kolacici_dozvoljeno( $o['woo_grupa'] );
 } );
 
+/* Woo po defaultu pravi sbjs_* kao kolačiće sesije (0.00001 mj.), pa izvor nestane kad kupac zatvori preglednik i naruči
+   kasnije. Uz saglasnost važe 6 mjeseci, kako piše u spisku kolačića. */
+add_filter( 'wc_order_attribution_cookie_lifetime_months', function( $mj ) {
+	return jwsk_opcije()['woo'] ? 6 : $mj;
+} );
+
 /* Keš stranica (xSpeed, WP Rocket, LiteSpeed...): Woo upisuje allowTracking u HTML na serveru, pa keširana stranica
    napravljena za posjetioca bez izbora kaže false i Woo skripta pri učitavanju OBRIŠE sbjs_* i onome ko je pristao
    (izvor narudžbe se gubi). Zato konačnu odluku donosi preglednik, po kolačiću izbora, neposredno prije Woo skripte. */
