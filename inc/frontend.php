@@ -97,6 +97,25 @@ add_filter( 'wc_order_attribution_allow_tracking', function( $allow ) {
 	return $allow && jws_kolacici_dozvoljeno( $o['woo_grupa'] );
 } );
 
+/* Keš stranica (xSpeed, WP Rocket, LiteSpeed...): Woo upisuje allowTracking u HTML na serveru, pa keširana stranica
+   napravljena za posjetioca bez izbora kaže false i Woo skripta pri učitavanju OBRIŠE sbjs_* i onome ko je pristao
+   (izvor narudžbe se gubi). Zato konačnu odluku donosi preglednik, po kolačiću izbora, neposredno prije Woo skripte. */
+add_action( 'wp_enqueue_scripts', function() {
+	$o = jwsk_opcije();
+	if ( ! $o['woo'] || ! class_exists( 'WooCommerce' ) || jwsk_u_builderu() || ! wp_script_is( 'wc-order-attribution', 'registered' ) ) {
+		return;
+	}
+	wp_add_inline_script( 'wc-order-attribution', "(function (w, D) {
+	var a = w.wc_order_attribution;
+	if (!a || !a.params || !D || !D.woo) return;
+	function k(n) { var m = document.cookie.match('(?:^|; )' + n + '=([^;]*)'); return m ? decodeURIComponent(m[1]) : null; }
+	var IZ = { sve: ['statistika', 'marketing'], stat: ['statistika'], mark: ['marketing'], nuzni: [] };
+	var iz = k('" . JWSK_KOLACIC . "'), g = D.woo;
+	a.params.allowTracking = g === 'neophodni' || (k('" . JWSK_KOLACIC_V . "') === D.verzija && IZ.hasOwnProperty(iz)
+		&& IZ[iz].indexOf(g) > -1 && (D.grupe || []).indexOf(g) > -1);
+})(window, window.jwsKolaciciPodaci);", 'before' );
+}, 100 );
+
 /* [jws_kolacici_spisak] u Bricks popupu ili na stranici Politika privatnosti. lang="bs|en|sl" forsira jezik,
    inače prema jeziku stranice. grupa="marketing" prikazuje samo jednu grupu (za spisak ispod prekidača). */
 add_shortcode( 'jws_kolacici_spisak', function( $atts ) {
