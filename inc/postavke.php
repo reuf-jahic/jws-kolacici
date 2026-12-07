@@ -25,6 +25,7 @@ function jwsk_podrazumijevano() {
 		'meta_pozivni'    => '387',             // pozivni broj zemlje za telefon iz narudžbe (CAPI); 0xx postaje 387xx
 		'woo'             => 1,                 // Woo „izvor narudžbe" (sbjs_*) samo uz saglasnost
 		'woo_grupa'       => 'statistika',
+		'clarity_id'      => '',                // Microsoft Clarity (snimci posjeta, toplotne mape), tek uz Statistiku
 		'gsc'             => '',                // Search Console: sadržaj meta taga google-site-verification (nije pod saglasnošću, ne pravi kolačiće)
 		'kolacici'        => '',                // ručni spisak, red po kolačiću
 		'stari'           => "cmplz_*\ncomplianz_*", // kolačići prethodne trake (Complianz, child tema), brišu se pri svakom učitavanju
@@ -166,6 +167,12 @@ function jwsk_spisak() {
 			$auto[] = [ 'jws_ga_atc', 'statistika', $sajt, [ '2 min.', '2 min.', '2 min.' ], [ 'Prenosi dodavanje u korpu Google Analyticsu.', 'Passes the add-to-cart event to Google Analytics.', 'Posreduje dodajanje v košarico Google Analyticsu.' ] ];
 		}
 	}
+	if ( jwsk_clarity_id() ) {
+		$auto[] = [ '_clck', 'statistika', 'Microsoft Clarity', [ '1 god.', '1 yr.', '1 leto' ], [ 'Microsoft Clarity: razlikuje posjetioce u snimcima posjeta.', 'Microsoft Clarity: distinguishes visitors in session recordings.', 'Microsoft Clarity: razlikuje obiskovalce v posnetkih obiskov.' ] ];
+		$auto[] = [ '_clsk', 'statistika', 'Microsoft Clarity', [ '1 dan', '1 day', '1 dan' ], [ 'Microsoft Clarity: spaja stranice jedne posjete u jedan snimak.', 'Microsoft Clarity: joins the pages of one visit into one recording.', 'Microsoft Clarity: združi strani enega obiska v en posnetek.' ] ];
+		$auto[] = [ 'CLID', 'statistika', 'Microsoft (clarity.ms)', [ '1 god.', '1 yr.', '1 leto' ], [ 'Microsoft Clarity: prepoznaje preglednik na stranicama s Clarityjem.', 'Microsoft Clarity: recognises the browser on sites using Clarity.', 'Microsoft Clarity: prepozna brskalnik na straneh s Clarityjem.' ] ];
+		$auto[] = [ 'MUID', 'statistika', 'Microsoft (clarity.ms)', [ '1 god.', '1 yr.', '1 leto' ], [ 'Microsoft: oznaka preglednika za Microsoftove usluge.', 'Microsoft: browser identifier for Microsoft services.', 'Microsoft: oznaka brskalnika za Microsoftove storitve.' ] ];
+	}
 	if ( '' !== $o['meta_id'] ) {
 		$tri    = [ '3 mj.', '3 mo.', '3 mes.' ];
 		$auto[] = [ '_fbp', 'marketing', 'Meta', $tri, [ 'Meta Pixel: mjeri oglase na Facebooku i Instagramu.', 'Meta Pixel: measures Facebook and Instagram ads.', 'Meta Pixel: meri oglase na Facebooku in Instagramu.' ] ];
@@ -194,4 +201,10 @@ function jwsk_polje( $k, $polje, $jezik = null ) {
 		return $k[ $polje ][ false === $i ? 1 : $i ];
 	}
 	return jwsk_prevedi( 'kolacic ' . $k['naziv'] . ' ' . $polje, $k[ $polje ] );
+}
+
+// Clarity ID samo kad je grupa Statistika uključena (bez nje se ne učitava)
+function jwsk_clarity_id() {
+	$id = (string) jwsk_opcije()['clarity_id'];
+	return '' !== $id && in_array( 'statistika', jwsk_grupe(), true ) ? $id : '';
 }

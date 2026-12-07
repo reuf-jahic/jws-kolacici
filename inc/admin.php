@@ -24,6 +24,11 @@ function jwsk_ocisti( $u ) {
 	$meta = $id( 'meta_id', '/^\d{6,20}$/', jwsk_t( 'Meta Pixel ID su samo cifre; nije sačuvan.', 'Meta Pixel ID is digits only; not saved.' ) );
 	$nacin = in_array( $u['google_nacin'] ?? '', [ 'nista', 'ga4', 'gtm' ], true ) ? $u['google_nacin'] : 'nista';
 	// Prazan GSC sadržaj ili cijeli meta tag zalijepljen u polje: izvući samo content
+	$clarity = strtolower( trim( (string) ( $u['clarity_id'] ?? '' ) ) );
+	if ( '' !== $clarity && ! preg_match( '/^[a-z0-9]{6,16}$/', $clarity ) ) {
+		add_settings_error( 'jws_kolacici', 'clarity_id', jwsk_t( 'Clarity ID su mala slova i cifre (npr. abcd1234ef); nije sačuvan.', 'Clarity ID is lowercase letters and digits (e.g. abcd1234ef); not saved.' ) );
+		$clarity = '';
+	}
 	$gsc = trim( (string) ( $u['gsc'] ?? '' ) );
 	if ( preg_match( '/content=["\']([^"\']+)["\']/', $gsc, $m ) ) {
 		$gsc = $m[1];
@@ -50,6 +55,7 @@ function jwsk_ocisti( $u ) {
 		'meta_pozivni'    => substr( preg_replace( '/\D+/', '', (string) ( $u['meta_pozivni'] ?? $d['meta_pozivni'] ) ), 0, 4 ) ?: $d['meta_pozivni'],
 		'woo'             => empty( $u['woo'] ) ? 0 : 1,
 		'woo_grupa'       => in_array( $u['woo_grupa'] ?? '', [ 'statistika', 'marketing' ], true ) ? $u['woo_grupa'] : 'statistika',
+		'clarity_id'      => $clarity,
 		'gsc'             => preg_replace( '/[^A-Za-z0-9_-]/', '', $gsc ),
 		'kolacici'        => sanitize_textarea_field( (string) ( $u['kolacici'] ?? '' ) ),
 		'stari'           => implode( "
@@ -95,6 +101,9 @@ function jwsk_upozorenja( $o ) {
 	}
 	if ( 'gtm' === $o['google_nacin'] && ! $grupe ) {
 		$u[] = jwsk_t( 'GTM traži grupu Statistika ili Marketing; obje su isključene.', 'GTM needs the Statistics or Marketing group; both are off.' );
+	}
+	if ( $o['clarity_id'] && ! in_array( 'statistika', $grupe, true ) ) {
+		$u[] = jwsk_t( 'Clarity traži grupu Statistika, a ona je isključena: Clarity se neće učitati.', 'Clarity needs the Statistics group, which is off: Clarity will not load.' );
 	}
 	if ( $o['meta_id'] && ! in_array( 'marketing', $grupe, true ) ) {
 		$u[] = jwsk_t( 'Meta Pixel traži grupu Marketing, a ona je isključena: Pixel i CAPI ne rade.', 'Meta Pixel needs the Marketing group, which is off: Pixel and CAPI are off.' );
@@ -201,6 +210,12 @@ function jwsk_stranica() {
 				</td></tr>
 				<tr><th><label for="jwsk-gsc">Search Console</label></th><td><input id="jwsk-gsc" name="<?php echo $n; ?>[gsc]" value="<?php echo esc_attr( $o['gsc'] ); ?>" class="regular-text" placeholder="google-site-verification">
 					<?php $opis( 'Sadržaj meta taga za verifikaciju (može se zalijepiti cijeli tag). Ne pravi kolačiće, pa ide uvijek, bez saglasnosti. Prazno ako je verifikacija preko DNS-a.', 'Verification meta tag content (the whole tag can be pasted). Sets no cookies, so it is always output, without consent. Empty if verified via DNS.' ); ?></td></tr>
+			</table>
+
+			<h2>Microsoft Clarity</h2>
+			<table class="form-table" role="presentation">
+				<tr><th><label for="jwsk-clarity">Project ID</label></th><td><input id="jwsk-clarity" name="<?php echo $n; ?>[clarity_id]" value="<?php echo esc_attr( $o['clarity_id'] ); ?>" placeholder="abcd1234ef">
+					<?php $opis( 'Snimci posjeta i toplotne mape. Tek uz Statistiku; bez pristanka nula zahtjeva ka Microsoftu. U Clarity projektu ostaviti maskiranje „Balanced“ ili „Strict“ (polja forme se ne snimaju).', 'Session recordings and heatmaps. Only with Statistics; zero requests to Microsoft before consent. Keep masking at "Balanced" or "Strict" in the Clarity project (form fields are not recorded).' ); ?></td></tr>
 			</table>
 
 			<h2>Meta</h2>

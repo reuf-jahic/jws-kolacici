@@ -170,6 +170,15 @@
 	if (document.readyState === 'complete') googleUcitaj(); else window.addEventListener('load', googleUcitaj, { once: true });
 	if (M) kad('marketing', metaUcitaj);
 
+	/* --- Microsoft Clarity: tek uz Statistiku; povučena saglasnost osvježi stranicu, pa se ne učita --- */
+	if (D.clarity) kad('statistika', function () {
+		if (window.jwskClarity) return; window.jwskClarity = true;
+		window.clarity = window.clarity || function () { (window.clarity.q = window.clarity.q || []).push(arguments); };
+		clarity('consentv2', { ad_Storage: 'denied', analytics_Storage: 'granted' });
+		var s = document.createElement('script'); s.async = true; s.src = 'https://www.clarity.ms/tag/' + encodeURIComponent(D.clarity);
+		document.head.appendChild(s);
+	});
+
 	function izvorNarudzbe(da) {
 		var w = window.wc_order_attribution;
 		if (w && typeof w.setOrderTracking === 'function') w.setOrderTracking(da);

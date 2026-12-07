@@ -38,6 +38,7 @@ function jwsk_podaci_za_js() {
 		'grupe'   => $grupe,
 		'google'  => $google,
 		'meta'    => jwsk_meta_aktivna() ? [ 'id' => $o['meta_id'], 'ev' => jwsk_meta_dogadjaji(), 'am' => (object) jwsk_meta_am() ] : null,
+		'clarity' => jwsk_clarity_id() ?: null,
 		'woo'     => $o['woo'] && class_exists( 'WooCommerce' ) ? $o['woo_grupa'] : '',
 		'brisi'   => $brisi,
 		'stari'   => $stari,
