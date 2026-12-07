@@ -170,6 +170,7 @@ function jwsk_spisak() {
 		$tri    = [ '3 mj.', '3 mo.', '3 mes.' ];
 		$auto[] = [ '_fbp', 'marketing', 'Meta', $tri, [ 'Meta Pixel: mjeri oglase na Facebooku i Instagramu.', 'Meta Pixel: measures Facebook and Instagram ads.', 'Meta Pixel: meri oglase na Facebooku in Instagramu.' ] ];
 		$auto[] = [ '_fbc', 'marketing', 'Meta', $tri, [ 'Meta Pixel: pamti klik na oglas.', 'Meta Pixel: remembers the ad click.', 'Meta Pixel: shrani klik na oglas.' ] ];
+		$auto[] = [ 'jws_meta_eid', 'marketing', $sajt, $tri, [ 'Nasumični ID posjetioca, da Meta poveže posjete istog posjetioca.', 'Random visitor ID so Meta can link visits by the same visitor.', 'Naključni ID obiskovalca, da Meta poveže obiske istega obiskovalca.' ] ];
 		if ( $woo ) {
 			$auto[] = [ 'jws_meta_atc', 'marketing', $sajt, [ '2 min.', '2 min.', '2 min.' ], [ 'Prenosi dodavanje u korpu Meta Pixelu.', 'Passes the add-to-cart event to the Meta Pixel.', 'Posreduje dodajanje v košarico Meta Pixlu.' ] ];
 		}

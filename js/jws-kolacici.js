@@ -142,11 +142,22 @@
 		obrisi('jws_meta_atc');
 		try { var a = JSON.parse(v); fbq('track', 'AddToCart', a.data, { eventID: a.eid }); } catch (e) {}
 	}
+	// Stalni ID posjetioca za Metu (64 heks znaka, 3 mjeseca kao _fbp); isti ga server čita iz kolačića
+	function metaEid() {
+		var v = kolacic('jws_meta_eid');
+		if (!/^[a-f0-9]{64}$/.test(v || '')) {
+			v = (noviId() + noviId()).replace(/-/g, '').toLowerCase().slice(0, 64);
+			document.cookie = 'jws_meta_eid=' + v + '; Max-Age=' + 90 * 86400 + '; Path=/; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
+		}
+		return v;
+	}
 	function metaUcitaj() {
 		if (!M || window.jwskMeta) return; window.jwskMeta = true;
 		!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
 		fbq('consent', 'grant');
-		fbq('init', M.id);
+		var am = { external_id: metaEid() };
+		for (var k in (M.am || {})) if (Object.prototype.hasOwnProperty.call(M.am, k)) am[k] = M.am[k];
+		fbq('init', M.id, am);
 		fbq('track', 'PageView');
 		(M.ev || []).forEach(function (e) { fbq('track', e[0], e[2], { eventID: e[1] || e[0].toLowerCase() + '_' + noviId() }); });
 		metaAtc();
