@@ -48,6 +48,16 @@ function jwsk_upisi() {
 	if ( ! $skoro ) {
 		$wpdb->insert( jwsk_tabela(), [ 'cid' => $cid, 'izbor' => $izbor, 'verzija' => jwsk_verzija(), 'vrijeme' => gmdate( 'Y-m-d H:i:s' ) ] );
 	}
+	/* Isti izbor još jednom, ali sa servera: Safari (ITP) kolačiće iz document.cookie drži najviše 7 dana,
+	   a kad posjetilac dođe sa Facebook/Google linka (fbclid, gclid) samo 24 sata, pa bi traka stalno iskakala.
+	   Kolačić iz Set-Cookie zaglavlja to ograničenje nema. Nije HttpOnly jer ga skripta trake čita. */
+	if ( ! headers_sent() ) {
+		$rok = time() + (int) jwsk_opcije()['dana'] * DAY_IN_SECONDS;
+		$opc = [ 'expires' => $rok, 'path' => '/', 'secure' => is_ssl(), 'httponly' => false, 'samesite' => 'Lax' ];
+		foreach ( [ 'jws_kolacici' => $izbor, 'jws_kolacici_v' => jwsk_verzija(), 'jws_kolacici_id' => $cid ] as $ime => $vr ) {
+			setrawcookie( $ime, rawurlencode( $vr ), $opc );
+		}
+	}
 	wp_send_json_success();
 }
 add_action( 'wp_ajax_jws_kolacici', 'jwsk_upisi' );
