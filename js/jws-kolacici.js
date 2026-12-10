@@ -151,13 +151,58 @@
 		}
 		return v;
 	}
+	/* Advanced matching i van blagajne: podaci kupca (samo SHA-256, nikad čisti) ostaju u localStorage jws_meta_am uz Marketing,
+	   pa i keširane stranice (artikal, dodavanje u korpu) šalju Pixelu ono što sajt već zna. Povučena saglasnost ih briše. */
+	var AM_POLJA = ['em', 'ph', 'fn', 'ln', 'ct', 'zp', 'country'];
+	function metaDodaj(am, izvor) {
+		var n = 0;
+		AM_POLJA.forEach(function (k) { if (izvor && /^[a-f0-9]{64}$/.test(izvor[k] || '')) { am[k] = izvor[k]; n++; } });
+		return n;
+	}
+	function metaSacuvano() { try { return JSON.parse(localStorage.getItem('jws_meta_am') || '{}'); } catch (e) { return {}; } }
+	function metaSacuvaj(am) {
+		var o = {}; AM_POLJA.forEach(function (k) { if (am[k]) o[k] = am[k]; });
+		try { localStorage.setItem('jws_meta_am', JSON.stringify(o)); } catch (e) {}
+	}
+	// Normalizacija kao na serveru (inc/meta.php): mala slova, telefon samo cifre sa pozivnim brojem, grad bez razmaka
+	function metaNormalno(k, v) {
+		v = String(v || '').trim().toLowerCase();
+		if (k === 'ph') {
+			v = v.replace(/\D+/g, '');
+			if (v.indexOf('00') === 0) v = v.slice(2); else if (v.charAt(0) === '0') v = (M.pz || '') + v.slice(1);
+		}
+		if (k === 'ct') v = v.replace(/\s+/g, '');
+		return v;
+	}
+	function metaHash(v) {
+		return crypto.subtle.digest('SHA-256', new TextEncoder().encode(v)).then(function (b) {
+			return Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+		});
+	}
+	// Blagajna: čim kupac upiše e-mail, telefon, ime ili grad, Pixel ih dobije (ponovni init istog Pixela dopunjuje podatke)
+	function metaBlagajna(am) {
+		var f = document.querySelector('form.checkout');
+		if (!f || !(window.crypto && crypto.subtle && window.TextEncoder)) return;
+		var polja = { billing_email: 'em', billing_phone: 'ph', billing_first_name: 'fn', billing_last_name: 'ln', billing_city: 'ct', billing_postcode: 'zp' };
+		f.addEventListener('change', function (e) {
+			var k = polja[e.target && e.target.name]; if (!k) return;
+			var v = metaNormalno(k, e.target.value); if (!v) return;
+			metaHash(v).then(function (h) {
+				if (am[k] === h) return;
+				am[k] = h; metaSacuvaj(am);
+				if (dozvoljeno('marketing')) fbq('init', M.id, am);
+			}).catch(function () {});
+		});
+	}
 	function metaUcitaj() {
 		if (!M || window.jwskMeta) return; window.jwskMeta = true;
 		!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
 		fbq('consent', 'grant');
 		var am = { external_id: metaEid() };
-		for (var k in (M.am || {})) if (Object.prototype.hasOwnProperty.call(M.am, k)) am[k] = M.am[k];
+		metaDodaj(am, metaSacuvano());
+		if (metaDodaj(am, M.am)) metaSacuvaj(am);
 		fbq('init', M.id, am);
+		metaBlagajna(am);
 		fbq('track', 'PageView');
 		(M.ev || []).forEach(function (e) { fbq('track', e[0], e[2], { eventID: e[1] || e[0].toLowerCase() + '_' + noviId() }); });
 		metaAtc();
@@ -260,7 +305,7 @@
 		dataLayer.push({ event: 'jws_consent_update', jws_statistika: st.analytics_storage, jws_marketing: st.ad_storage });
 		if (D.woo) izvorNarudzbe(grupe.indexOf(D.woo) > -1);
 		GRUPE.forEach(function (g) { if (grupe.indexOf(g) < 0) obrisiImena(D.brisi && D.brisi[g]); });
-		if (window.fbq && grupe.indexOf('marketing') < 0) fbq('consent', 'revoke');
+		if (grupe.indexOf('marketing') < 0) { try { localStorage.removeItem('jws_meta_am'); } catch (e) {} if (window.fbq) fbq('consent', 'revoke'); }
 		document.dispatchEvent(new CustomEvent('jws:kolacici', { detail: { grupe: grupe.slice(), izbor: vrijednost } }));
 		googleUcitaj();
 		pokreniCekaju();

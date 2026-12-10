@@ -37,7 +37,7 @@ function jwsk_podaci_za_js() {
 		'dana'    => (int) $o['dana'],
 		'grupe'   => $grupe,
 		'google'  => $google,
-		'meta'    => jwsk_meta_aktivna() ? [ 'id' => $o['meta_id'], 'ev' => jwsk_meta_dogadjaji(), 'am' => (object) jwsk_meta_am() ] : null,
+		'meta'    => jwsk_meta_aktivna() ? [ 'id' => $o['meta_id'], 'ev' => jwsk_meta_dogadjaji(), 'am' => (object) jwsk_meta_am(), 'pz' => preg_replace( '/\D+/', '', (string) $o['meta_pozivni'] ) ] : null,
 		'clarity' => jwsk_clarity_id() ?: null,
 		'woo'     => $o['woo'] && class_exists( 'WooCommerce' ) ? $o['woo_grupa'] : '',
 		'brisi'   => $brisi,
