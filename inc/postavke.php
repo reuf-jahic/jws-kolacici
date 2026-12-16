@@ -12,6 +12,7 @@ function jwsk_podrazumijevano() {
 		'boja'            => '#1f6feb',         // „Prihvatam sve" kad sajt nema primary ili je izabrano ručno
 		'boja_2_uloga'    => 'neutral',         // „Samo neophodni": neutral | secondary boja sajta
 		'boja_2'          => '#1f2933',         // „Samo neophodni" kad sajt nema tu boju ili je izabrano ručno
+		'tekst_dugme'     => 'auto',            // tekst na popunjenom dugmetu: auto (po kontrastu) | bijeli | tamni
 		'verzija'         => gmdate( 'Y-m-d' ), // ručno se mijenja kad se promijeni TEKST; alati i spisak dodaju svoj otisak sami
 		'dana'            => 365,               // koliko važi izbor (12 mjeseci); zakon dozvoljava najviše 12 mjeseci
 		'grupe'           => [ 'statistika' => 1, 'marketing' => 1 ],

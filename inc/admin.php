@@ -42,6 +42,7 @@ function jwsk_ocisti( $u ) {
 		'boja'            => sanitize_hex_color( $u['boja'] ?? '' ) ?: $d['boja'],
 		'boja_2_uloga'    => 'secondary' === ( $u['boja_2_uloga'] ?? '' ) ? 'secondary' : 'neutral',
 		'boja_2'          => sanitize_hex_color( $u['boja_2'] ?? '' ) ?: $d['boja_2'],
+		'tekst_dugme'     => in_array( $u['tekst_dugme'] ?? '', [ 'auto', 'bijeli', 'tamni' ], true ) ? $u['tekst_dugme'] : 'auto',
 		'verzija'         => '' !== $verzija ? $verzija : $d['verzija'],
 		'dana'            => min( 365, max( 1, absint( $u['dana'] ?? $d['dana'] ) ) ), // zakon: najviše 12 mjeseci
 		'grupe'           => [ 'statistika' => empty( $u['grupe']['statistika'] ) ? 0 : 1, 'marketing' => empty( $u['grupe']['marketing'] ) ? 0 : 1 ],
