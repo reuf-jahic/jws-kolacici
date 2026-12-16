@@ -1,10 +1,10 @@
 <?php
 /* Ugrađena traka: za sajtove bez Bricksa (Elementor, Divi, Gutenberg) ili bez Bricks popupa. Isti data-jwsk atributi kao
-   Bricks popup, pa js/jws-kolacici.js radi isto. Tekstovi iz tekstovi.php (bs/en/sl, WPML/Polylang).
+   Bricks popup, pa js/jws-kolacici.js radi isto. Tekstovi iz tekstovi.php (bs/en/sl/de, WPML/Polylang).
    Izgled: diskretna kartica u donjem desnom uglu (ne preko cijele širine), kao kod Complianza. Boje dugmadi prate sajt:
    „Prihvatam sve" = popunjeno u primary, „Samo neophodni" = obrub u neutral (ili secondary), iste veličine i istog fonta,
    iz Advanced Themera, ACSS-a ili Elementora; bez njih boje iz postavki. „Postavke" su link ispod, uz „Zaštitu podataka".
-   Boja teksta na popunjenom dugmetu se bira po kontrastu. Font je od sajta; sve ostalo preko --jwsk-*.
+   Boja teksta na popunjenom dugmetu: po kontrastu (auto) ili izabrana u postavkama (bijeli/tamni). Font je od sajta; sve ostalo preko --jwsk-*.
    Opcija „blokiraj": do prvog izbora zasivljena pozadina (.jwsk-zastor), kartica u sredini, skrol zaključan, Tab ostaje u kartici. */
 
 defined( 'ABSPATH' ) || exit;
@@ -36,9 +36,12 @@ add_action( 'wp_footer', function() {
 	$sajt     = 'sajt' === $o['boja_izvor'];
 	$b1       = $sajt ? jwsk_boja_sajta( 'primary', $o['boja'] ) : esc_attr( $o['boja'] );
 	$b2       = $sajt ? jwsk_boja_sajta( $o['boja_2_uloga'], $o['boja_2'] ) : esc_attr( $o['boja_2'] );
+	// Tekst na popunjenom dugmetu: izabran u postavkama ili (auto) po kontrastu u skripti ispod. Tamni tekst znači svijetlu
+	// primary, pa link na politiku ide u boji teksta kartice.
+	$tekst_b1 = in_array( $o['tekst_dugme'], [ 'bijeli', 'tamni' ], true ) ? $o['tekst_dugme'] : 'auto';
 	?>
 <style id="jws-kolacici-traka-css">
-.jwsk-traka{--jwsk-pozadina:#fff;--jwsk-tekst:#1f2933;--jwsk-tiho:#5f6b76;--jwsk-linija:#e3e7ec;--jwsk-b1:<?php echo $b1; ?>;--jwsk-b2:<?php echo $b2; ?>;--jwsk-veza:var(--jwsk-b1);--jwsk-radijus:12px;--jwsk-radijus-dugme:6px;
+.jwsk-traka{--jwsk-pozadina:#fff;--jwsk-tekst:#1f2933;--jwsk-tiho:#5f6b76;--jwsk-linija:#e3e7ec;--jwsk-b1:<?php echo $b1; ?>;--jwsk-b2:<?php echo $b2; ?>;--jwsk-b1-tekst:<?php echo 'tamni' === $tekst_b1 ? '#111' : '#fff'; ?>;--jwsk-veza:<?php echo 'tamni' === $tekst_b1 ? 'var(--jwsk-tekst)' : 'var(--jwsk-b1)'; ?>;--jwsk-radijus:12px;--jwsk-radijus-dugme:6px;
 	position:fixed;right:24px;bottom:24px;z-index:99999;width:min(500px,calc(100vw - 48px));max-height:calc(100vh - 48px);overflow:auto;margin:0;
 	background:var(--jwsk-pozadina);color:var(--jwsk-tekst);border-radius:var(--jwsk-radijus);box-shadow:0 12px 40px rgba(16,24,40,.16),0 2px 8px rgba(16,24,40,.06);
 	padding:18px 20px 16px;font-family:inherit;font-size:14px;font-weight:400;line-height:1.55;letter-spacing:normal;text-align:left;text-transform:none;box-sizing:border-box}
@@ -58,11 +61,11 @@ html.jwsk-blokirano{overflow:hidden}
 	border:1px solid transparent;border-radius:var(--jwsk-radijus-dugme);box-shadow:none;background-image:none;
 	font-family:inherit;font-size:14px;font-weight:500;line-height:1.2;letter-spacing:normal;text-transform:none;text-decoration:none;text-align:center;cursor:pointer;transition:filter .15s}
 .jwsk-traka .jwsk-traka__dugme:hover{filter:brightness(1.1)}
-.jwsk-traka .jwsk-traka__dugme--1{background-color:var(--jwsk-b1);border-color:var(--jwsk-b1);color:#fff}
+.jwsk-traka .jwsk-traka__dugme--1{background-color:var(--jwsk-b1);border-color:var(--jwsk-b1);color:var(--jwsk-b1-tekst)}
 /* Odbijanje je jednako vidljivo: ista veličina, isti font, puni obrub i tekst u boji sajta, ne sivi link */
 .jwsk-traka .jwsk-traka__dugme--2{background-color:var(--jwsk-pozadina);border-color:var(--jwsk-b2);color:var(--jwsk-b2)}
 .jwsk-traka .jwsk-traka__dugme--2:hover{filter:none;background-color:color-mix(in srgb,var(--jwsk-b2) 8%,var(--jwsk-pozadina))}
-.jwsk-traka .jwsk-traka__sacuvaj{display:none;grid-column:1 / -1;background-color:var(--jwsk-b1);border-color:var(--jwsk-b1);color:#fff}
+.jwsk-traka .jwsk-traka__sacuvaj{display:none;grid-column:1 / -1;background-color:var(--jwsk-b1);border-color:var(--jwsk-b1);color:var(--jwsk-b1-tekst)}
 .jwsk-traka.is-postavke .jwsk-traka__sacuvaj{display:flex}
 .jwsk-traka .jwsk-traka__veze{grid-column:1 / -1;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 20px;margin-top:4px;font-size:13px;line-height:1.4}
 .jwsk-traka .jwsk-traka__veza{appearance:none;margin:0;padding:4px 0;border:0;border-radius:0;box-shadow:none;background:none;color:var(--jwsk-veza);
@@ -128,6 +131,7 @@ html.jwsk-blokirano{overflow:hidden}
 	</div>
 </section>
 <?php if ( $o['blokiraj'] ) : ?><div class="jwsk-zastor" hidden></div><?php endif; ?>
+<?php if ( 'auto' === $tekst_b1 ) : // izabrana boja teksta ostaje kakva je; skripta samo za „auto" ?>
 <script id="jws-kolacici-traka-kontrast">
 /* Tekst na dugmetu: bijel ili taman, prema svjetlini pozadine. Boje dugmadi dolaze samo iz CSS varijabli sajta ili iz postavki,
    nikad sa dugmadi na stranici: to bi davalo drugu boju na svakoj stranici. */
@@ -143,5 +147,6 @@ html.jwsk-blokirano{overflow:hidden}
 	if (d && d.style.color === 'rgb(17, 17, 17)') t.style.setProperty('--jwsk-veza', 'var(--jwsk-tekst)');
 })();
 </script>
+<?php endif; ?>
 	<?php
 }, 5 );
