@@ -134,7 +134,7 @@ function jwsk_spisak_rucni() {
 }
 
 /* Spisak kolačića za prikaz: ručni redovi + automatski redovi za uključene alate. Kod automatskih su trajanje i svrha
-   nizovi [bs, en, sl], kod ručnih tekst za prevod. */
+   nizovi [bs, en, sl, de], kod ručnih tekst za prevod. */
 function jwsk_spisak() {
 	static $lista = null;
 	if ( null !== $lista ) {
@@ -145,42 +145,42 @@ function jwsk_spisak() {
 	$sajt  = wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES );
 	$lista = jwsk_spisak_rucni();
 	$mj    = max( 1, (int) round( (int) $o['dana'] / 30 ) );
-	$mjt   = [ "$mj mj.", "$mj mo.", "$mj mes." ];
+	$mjt   = [ "$mj mj.", "$mj mo.", "$mj mes.", "$mj Mon." ];
 	$auto  = [
-		[ JWSK_KOLACIC, 'neophodni', $sajt, $mjt, [ 'Pamti vaš izbor kolačića.', 'Remembers your cookie choice.', 'Shrani vašo izbiro piškotkov.' ] ],
-		[ JWSK_KOLACIC_V, 'neophodni', $sajt, $mjt, [ 'Pamti na koju verziju obavijesti se izbor odnosi.', 'Remembers which version of the notice the choice applies to.', 'Shrani, na katero različico obvestila se izbira nanaša.' ] ],
-		[ JWSK_KOLACIC_ID, 'neophodni', $sajt, $mjt, [ 'Anonimna oznaka vašeg pristanka, bez ličnih podataka.', 'Anonymous reference to your consent, no personal data.', 'Anonimna oznaka vašega soglasja, brez osebnih podatkov.' ] ],
+		[ JWSK_KOLACIC, 'neophodni', $sajt, $mjt, [ 'Pamti vaš izbor kolačića.', 'Remembers your cookie choice.', 'Shrani vašo izbiro piškotkov.', 'Speichert Ihre Cookie-Auswahl.' ] ],
+		[ JWSK_KOLACIC_V, 'neophodni', $sajt, $mjt, [ 'Pamti na koju verziju obavijesti se izbor odnosi.', 'Remembers which version of the notice the choice applies to.', 'Shrani, na katero različico obvestila se izbira nanaša.', 'Speichert, auf welche Version des Hinweises sich die Auswahl bezieht.' ] ],
+		[ JWSK_KOLACIC_ID, 'neophodni', $sajt, $mjt, [ 'Anonimna oznaka vašeg pristanka, bez ličnih podataka.', 'Anonymous reference to your consent, no personal data.', 'Anonimna oznaka vašega soglasja, brez osebnih podatkov.', 'Anonyme Kennung Ihrer Einwilligung, ohne personenbezogene Daten.' ] ],
 	];
 	if ( $woo ) {
-		$ses    = [ 'sesija', 'session', 'seja' ];
-		$auto[] = [ 'woocommerce_cart_hash', 'neophodni', $sajt, $ses, [ 'Pamti sadržaj korpe.', 'Keeps track of the cart contents.', 'Shrani vsebino košarice.' ] ];
-		$auto[] = [ 'woocommerce_items_in_cart', 'neophodni', $sajt, $ses, [ 'Pamti da li je korpa prazna.', 'Remembers whether the cart is empty.', 'Shrani, ali je košarica prazna.' ] ];
-		$auto[] = [ 'wp_woocommerce_session_*', 'neophodni', $sajt, [ '2 dana', '2 days', '2 dni' ], [ 'Veže korpu za vašu posjetu.', 'Links the cart to your visit.', 'Poveže košarico z vašim obiskom.' ] ];
+		$ses    = [ 'sesija', 'session', 'seja', 'Sitzung' ];
+		$auto[] = [ 'woocommerce_cart_hash', 'neophodni', $sajt, $ses, [ 'Pamti sadržaj korpe.', 'Keeps track of the cart contents.', 'Shrani vsebino košarice.', 'Speichert den Inhalt des Warenkorbs.' ] ];
+		$auto[] = [ 'woocommerce_items_in_cart', 'neophodni', $sajt, $ses, [ 'Pamti da li je korpa prazna.', 'Remembers whether the cart is empty.', 'Shrani, ali je košarica prazna.', 'Speichert, ob der Warenkorb leer ist.' ] ];
+		$auto[] = [ 'wp_woocommerce_session_*', 'neophodni', $sajt, [ '2 dana', '2 days', '2 dni', '2 Tage' ], [ 'Veže korpu za vašu posjetu.', 'Links the cart to your visit.', 'Poveže košarico z vašim obiskom.', 'Verknüpft den Warenkorb mit Ihrem Besuch.' ] ];
 		if ( $o['woo'] ) {
-			$auto[] = [ 'sbjs_*', $o['woo_grupa'], $sajt, [ 'do 6 mj.', 'up to 6 mo.', 'do 6 mes.' ], [ 'Bilježi odakle ste došli (npr. Google, Facebook) uz narudžbu.', 'Records where you came from (e.g. Google, Facebook) with the order.', 'Zabeleži, od kod ste prišli (npr. Google, Facebook), skupaj z naročilom.' ] ];
+			$auto[] = [ 'sbjs_*', $o['woo_grupa'], $sajt, [ 'do 6 mj.', 'up to 6 mo.', 'do 6 mes.', 'bis zu 6 Mon.' ], [ 'Bilježi odakle ste došli (npr. Google, Facebook) uz narudžbu.', 'Records where you came from (e.g. Google, Facebook) with the order.', 'Zabeleži, od kod ste prišli (npr. Google, Facebook), skupaj z naročilom.', 'Erfasst zusammen mit der Bestellung, woher Sie gekommen sind (z. B. Google, Facebook).' ] ];
 		}
 	}
 	if ( jwsk_google_id() ) {
-		$god    = [ '2 god.', '2 yr.', '2 leti' ];
-		$auto[] = [ '_ga', 'statistika', 'Google', $god, [ 'Google Analytics: razlikuje posjetioce.', 'Google Analytics: distinguishes visitors.', 'Google Analytics: razlikuje obiskovalce.' ] ];
-		$auto[] = [ '_ga_*', 'statistika', 'Google', $god, [ 'Google Analytics: pamti stanje posjete.', 'Google Analytics: keeps the session state.', 'Google Analytics: shrani stanje obiska.' ] ];
+		$god    = [ '2 god.', '2 yr.', '2 leti', '2 Jahre' ];
+		$auto[] = [ '_ga', 'statistika', 'Google', $god, [ 'Google Analytics: razlikuje posjetioce.', 'Google Analytics: distinguishes visitors.', 'Google Analytics: razlikuje obiskovalce.', 'Google Analytics: unterscheidet Besucher.' ] ];
+		$auto[] = [ '_ga_*', 'statistika', 'Google', $god, [ 'Google Analytics: pamti stanje posjete.', 'Google Analytics: keeps the session state.', 'Google Analytics: shrani stanje obiska.', 'Google Analytics: speichert den Status des Besuchs.' ] ];
 		if ( $woo ) {
-			$auto[] = [ 'jws_ga_atc', 'statistika', $sajt, [ '2 min.', '2 min.', '2 min.' ], [ 'Prenosi dodavanje u korpu Google Analyticsu.', 'Passes the add-to-cart event to Google Analytics.', 'Posreduje dodajanje v košarico Google Analyticsu.' ] ];
+			$auto[] = [ 'jws_ga_atc', 'statistika', $sajt, [ '2 min.', '2 min.', '2 min.', '2 Min.' ], [ 'Prenosi dodavanje u korpu Google Analyticsu.', 'Passes the add-to-cart event to Google Analytics.', 'Posreduje dodajanje v košarico Google Analyticsu.', 'Übermittelt das Hinzufügen zum Warenkorb an Google Analytics.' ] ];
 		}
 	}
 	if ( jwsk_clarity_id() ) {
-		$auto[] = [ '_clck', 'statistika', 'Microsoft Clarity', [ '1 god.', '1 yr.', '1 leto' ], [ 'Microsoft Clarity: razlikuje posjetioce u snimcima posjeta.', 'Microsoft Clarity: distinguishes visitors in session recordings.', 'Microsoft Clarity: razlikuje obiskovalce v posnetkih obiskov.' ] ];
-		$auto[] = [ '_clsk', 'statistika', 'Microsoft Clarity', [ '1 dan', '1 day', '1 dan' ], [ 'Microsoft Clarity: spaja stranice jedne posjete u jedan snimak.', 'Microsoft Clarity: joins the pages of one visit into one recording.', 'Microsoft Clarity: združi strani enega obiska v en posnetek.' ] ];
-		$auto[] = [ 'CLID', 'statistika', 'Microsoft (clarity.ms)', [ '1 god.', '1 yr.', '1 leto' ], [ 'Microsoft Clarity: prepoznaje preglednik na stranicama s Clarityjem.', 'Microsoft Clarity: recognises the browser on sites using Clarity.', 'Microsoft Clarity: prepozna brskalnik na straneh s Clarityjem.' ] ];
-		$auto[] = [ 'MUID', 'statistika', 'Microsoft (clarity.ms)', [ '1 god.', '1 yr.', '1 leto' ], [ 'Microsoft: oznaka preglednika za Microsoftove usluge.', 'Microsoft: browser identifier for Microsoft services.', 'Microsoft: oznaka brskalnika za Microsoftove storitve.' ] ];
+		$auto[] = [ '_clck', 'statistika', 'Microsoft Clarity', [ '1 god.', '1 yr.', '1 leto', '1 Jahr' ], [ 'Microsoft Clarity: razlikuje posjetioce u snimcima posjeta.', 'Microsoft Clarity: distinguishes visitors in session recordings.', 'Microsoft Clarity: razlikuje obiskovalce v posnetkih obiskov.', 'Microsoft Clarity: unterscheidet Besucher in Sitzungsaufzeichnungen.' ] ];
+		$auto[] = [ '_clsk', 'statistika', 'Microsoft Clarity', [ '1 dan', '1 day', '1 dan', '1 Tag' ], [ 'Microsoft Clarity: spaja stranice jedne posjete u jedan snimak.', 'Microsoft Clarity: joins the pages of one visit into one recording.', 'Microsoft Clarity: združi strani enega obiska v en posnetek.', 'Microsoft Clarity: fasst die Seiten eines Besuchs zu einer Aufzeichnung zusammen.' ] ];
+		$auto[] = [ 'CLID', 'statistika', 'Microsoft (clarity.ms)', [ '1 god.', '1 yr.', '1 leto', '1 Jahr' ], [ 'Microsoft Clarity: prepoznaje preglednik na stranicama s Clarityjem.', 'Microsoft Clarity: recognises the browser on sites using Clarity.', 'Microsoft Clarity: prepozna brskalnik na straneh s Clarityjem.', 'Microsoft Clarity: erkennt den Browser auf Websites mit Clarity.' ] ];
+		$auto[] = [ 'MUID', 'statistika', 'Microsoft (clarity.ms)', [ '1 god.', '1 yr.', '1 leto', '1 Jahr' ], [ 'Microsoft: oznaka preglednika za Microsoftove usluge.', 'Microsoft: browser identifier for Microsoft services.', 'Microsoft: oznaka brskalnika za Microsoftove storitve.', 'Microsoft: Browserkennung für Microsoft-Dienste.' ] ];
 	}
 	if ( '' !== $o['meta_id'] ) {
-		$tri    = [ '3 mj.', '3 mo.', '3 mes.' ];
-		$auto[] = [ '_fbp', 'marketing', 'Meta', $tri, [ 'Meta Pixel: mjeri oglase na Facebooku i Instagramu.', 'Meta Pixel: measures Facebook and Instagram ads.', 'Meta Pixel: meri oglase na Facebooku in Instagramu.' ] ];
-		$auto[] = [ '_fbc', 'marketing', 'Meta', $tri, [ 'Meta Pixel: pamti klik na oglas.', 'Meta Pixel: remembers the ad click.', 'Meta Pixel: shrani klik na oglas.' ] ];
-		$auto[] = [ 'jws_meta_eid', 'marketing', $sajt, $tri, [ 'Nasumični ID posjetioca, da Meta poveže posjete istog posjetioca.', 'Random visitor ID so Meta can link visits by the same visitor.', 'Naključni ID obiskovalca, da Meta poveže obiske istega obiskovalca.' ] ];
+		$tri    = [ '3 mj.', '3 mo.', '3 mes.', '3 Mon.' ];
+		$auto[] = [ '_fbp', 'marketing', 'Meta', $tri, [ 'Meta Pixel: mjeri oglase na Facebooku i Instagramu.', 'Meta Pixel: measures Facebook and Instagram ads.', 'Meta Pixel: meri oglase na Facebooku in Instagramu.', 'Meta Pixel: misst Anzeigen auf Facebook und Instagram.' ] ];
+		$auto[] = [ '_fbc', 'marketing', 'Meta', $tri, [ 'Meta Pixel: pamti klik na oglas.', 'Meta Pixel: remembers the ad click.', 'Meta Pixel: shrani klik na oglas.', 'Meta Pixel: speichert den Klick auf eine Anzeige.' ] ];
+		$auto[] = [ 'jws_meta_eid', 'marketing', $sajt, $tri, [ 'Nasumični ID posjetioca, da Meta poveže posjete istog posjetioca.', 'Random visitor ID so Meta can link visits by the same visitor.', 'Naključni ID obiskovalca, da Meta poveže obiske istega obiskovalca.', 'Zufällige Besucher-ID, damit Meta Besuche desselben Besuchers verknüpfen kann.' ] ];
 		if ( $woo ) {
-			$auto[] = [ 'jws_meta_atc', 'marketing', $sajt, [ '2 min.', '2 min.', '2 min.' ], [ 'Prenosi dodavanje u korpu Meta Pixelu.', 'Passes the add-to-cart event to the Meta Pixel.', 'Posreduje dodajanje v košarico Meta Pixlu.' ] ];
+			$auto[] = [ 'jws_meta_atc', 'marketing', $sajt, [ '2 min.', '2 min.', '2 min.', '2 Min.' ], [ 'Prenosi dodavanje u korpu Meta Pixelu.', 'Passes the add-to-cart event to the Meta Pixel.', 'Posreduje dodajanje v košarico Meta Pixlu.', 'Übermittelt das Hinzufügen zum Warenkorb an das Meta Pixel.' ] ];
 		}
 	}
 	foreach ( $auto as $a ) {
@@ -198,7 +198,7 @@ function jwsk_spisak() {
 // Trajanje ili svrha reda u jeziku stranice
 function jwsk_polje( $k, $polje, $jezik = null ) {
 	if ( is_array( $k[ $polje ] ) ) {
-		$i = array_search( $jezik ?: jwsk_jezik(), [ 'bs', 'en', 'sl' ], true );
+		$i = array_search( $jezik ?: jwsk_jezik(), jwsk_jezici(), true );
 		return $k[ $polje ][ false === $i ? 1 : $i ];
 	}
 	return jwsk_prevedi( 'kolacic ' . $k['naziv'] . ' ' . $polje, $k[ $polje ] );

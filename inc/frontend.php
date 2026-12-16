@@ -123,11 +123,11 @@ add_action( 'wp_enqueue_scripts', function() {
 })(window, window.jwsKolaciciPodaci);", 'before' );
 }, 100 );
 
-/* [jws_kolacici_spisak] u Bricks popupu ili na stranici Politika privatnosti. lang="bs|en|sl" forsira jezik,
+/* [jws_kolacici_spisak] u Bricks popupu ili na stranici Politika privatnosti. lang="bs|en|sl|de" forsira jezik,
    inače prema jeziku stranice. grupa="marketing" prikazuje samo jednu grupu (za spisak ispod prekidača). */
 add_shortcode( 'jws_kolacici_spisak', function( $atts ) {
 	$a  = shortcode_atts( [ 'lang' => '', 'grupa' => '', 'traka' => '' ], $atts );
-	$j  = in_array( $a['lang'], [ 'bs', 'en', 'sl' ], true ) ? $a['lang'] : null;
+	$j  = in_array( $a['lang'], jwsk_jezici(), true ) ? $a['lang'] : null;
 	$t  = function( $k ) use ( $j ) {
 		return esc_html( jwsk_tekst( $k, $j ) );
 	};

@@ -81,7 +81,7 @@ add_filter( 'plugins_api', function( $res, $akcija, $args ) {
 		'last_updated'  => $iz ? $iz['datum'] : '',
 		'download_link' => $iz ? $iz['zip'] : '',
 		'sections'      => [
-			'description' => '<p>' . esc_html( jwsk_t( 'Obavijest o kolačićima: Google i Meta tek uz saglasnost, Consent Mode v2, evidencija pristanaka, bosanski, engleski i slovenački.', 'Cookie consent: Google and Meta only after consent, Consent Mode v2, consent log, Bosnian, English and Slovenian.' ) ) . '</p><p><a href="https://jahaweb.com">Jaha Web Solutions</a></p>',
+			'description' => '<p>' . esc_html( jwsk_t( 'Obavijest o kolačićima: Google i Meta tek uz saglasnost, Consent Mode v2, evidencija pristanaka, bosanski, engleski, slovenački i njemački.', 'Cookie consent: Google and Meta only after consent, Consent Mode v2, consent log, Bosnian, English, Slovenian and German.' ) ) . '</p><p><a href="https://jahaweb.com">Jaha Web Solutions</a></p>',
 			'changelog'   => $iz ? wpautop( esc_html( $iz['opis'] ) ) : '',
 		],
 	];
