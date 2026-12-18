@@ -351,6 +351,11 @@
 	window.jwsKolacici = { dozvoljeno: dozvoljeno, kad: kad, otvori: function () { otvori(true); } };
 
 	function start() { if (!izbor()) otvori(false); }
-	if (document.readyState === 'complete') setTimeout(start, 0);
+	// Traka odmah poslije parsiranja HTML-a, ne tek na load: na stranicama sa sporim iframeovima (Turnstile, mape) load kasni
+	// pa je kasno iscrtana traka postajala LCP (ainmetali /kontakt/ 3,6 s, sa DOMContentLoaded 1,9 s).
+	// Bricks popup ostaje na load (bricksOpenPopup treba inicijalizovan Bricks).
+	var rano = D.prikaz !== 'bricks';
+	if (document.readyState === 'complete' || (rano && document.readyState !== 'loading')) setTimeout(start, 0);
+	else if (rano) document.addEventListener('DOMContentLoaded', start);
 	else window.addEventListener('load', start);
 })();
