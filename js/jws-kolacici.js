@@ -350,7 +350,18 @@
 
 	window.jwsKolacici = { dozvoljeno: dozvoljeno, kad: kad, otvori: function () { otvori(true); } };
 
-	function start() { if (!izbor()) otvori(false); }
+	// Traka je fixed i drži se ivica prikaza. Dok je stranica šira od ekrana (CSS koji keš dodatak učita tek u mirovanju),
+	// telefon proširi prikaz, pa traka skoči kad se stranica suzi i to je layout shift (izmjereno 0,048 na mobilnom).
+	// Zato se otvara tek kad stranica nije šira od ekrana, a najkasnije poslije 3 s.
+	function siroka() { var h = document.documentElement; return h.scrollWidth > h.clientWidth + 1; }
+	function start() {
+		if (izbor()) return;
+		var t0 = Date.now();
+		(function provjeri() {
+			if (!siroka() || Date.now() - t0 > 3000) otvori(false);
+			else requestAnimationFrame(provjeri);
+		})();
+	}
 	// Traka odmah poslije parsiranja HTML-a, ne tek na load: na stranicama sa sporim iframeovima (Turnstile, mape) load kasni
 	// pa je kasno iscrtana traka postajala LCP (ainmetali /kontakt/ 3,6 s, sa DOMContentLoaded 1,9 s).
 	// Bricks popup ostaje na load (bricksOpenPopup treba inicijalizovan Bricks).
